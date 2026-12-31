@@ -27,7 +27,23 @@ async function request(select,revision,timeout){
  if(!r.ok)throw Error('update');const rows=await r.json();return Array.isArray(rows)?rows[0]||null:null;
  }finally{clearTimeout(timer)}
 }
-function renderBundle(html,rev){if(rev>EMBEDDED_REV)put(PENDING,String(rev));else del(PENDING);document.open();document.write(html);document.close();}
+// Website-owned navigation; the verified release content and its signature are unchanged.
+function renderBundle(html,rev){
+ if(rev>EMBEDDED_REV)put(PENDING,String(rev));else del(PENDING);
+ document.open();document.write(html);document.close();
+ try{
+  const grid=document.querySelector('#home .quick-grid');
+  if(grid&&!document.getElementById('oxFocusShortcut')){
+   const link=document.createElement('a');link.id='oxFocusShortcut';link.className='quick-card';link.href='calisma/#odak';link.style.textDecoration='none';
+   const symbol=document.createElement('span');symbol.className='quick-symbol planner';symbol.setAttribute('aria-hidden','true');symbol.textContent='◷';
+   const copy=document.createElement('span');copy.className='quick-copy';
+   const title=document.createElement('b');title.textContent='Odak sayacı';
+   const detail=document.createElement('small');detail.textContent='Süreyi seç, çalışmaya başla';
+   const arrow=document.createElement('span');arrow.textContent='›';arrow.setAttribute('aria-hidden','true');
+   copy.append(title,detail);link.append(symbol,copy,arrow);grid.prepend(link);
+  }
+ }catch{}
+}
 async function boot(){
  const fallback=new TextDecoder().decode(bytes(EMBEDDED));
  let html=fallback,rev=EMBEDDED_REV,bad=Number(get(BAD)||0);
